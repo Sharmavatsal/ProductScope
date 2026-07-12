@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Intelligence Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: #000000;
+            color: #ffffff;
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background: #000000;
+            border-bottom: 1px solid #1a1a1a;
+            padding: 1.25rem 2.5rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+        }
+        
+        .navbar h1 {
+            font-size: 1.125rem;
+            font-weight: 500;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 0.25rem;
+        }
+        
+        .tab-btn {
+            padding: 0.5rem 1.25rem;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #666666;
+            cursor: pointer;
+            font-size: 0.875rem;
+            border-radius: 0.5rem;
+            transition: all 0.15s ease;
+            font-weight: 400;
+        }
+        
+        .tab-btn:hover {
+            background: #0a0a0a;
+            color: #ffffff;
+            border-color: #1a1a1a;
+        }
+        
+        .tab-btn.active {
+            background: #ffffff;
+            color: #000000;
+            border-color: #ffffff;
+        }
+        
+        .content {
+            margin-top: 5.5rem;
+            padding: 3rem 2.5rem;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .panel {
+            display: none;
+        }
+        
+        .panel.active {
+            display: block;
+        }
+        
+        /* Classify Tab */
+        .classify-input {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 1px solid #1a1a1a;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: #0a0a0a;
+            color: #ffffff;
+            transition: all 0.15s ease;
+        }
+        
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #333333;
+            background: #0f0f0f;
+        }
+        
+        input[type="text"]::placeholder, textarea::placeholder {
+            color: #4a4a4a;
+        }
+        
+        button {
+            padding: 0.875rem 2rem;
+            background: #ffffff;
+            color: #000000;
+            border: 1px solid #ffffff;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-top: 1rem;
+            transition: all 0.15s ease;
+        }
+        
+        button:hover {
+            background: #f5f5f5;
+            transform: translateY(-1px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 2.5rem;
+            padding: 2rem;
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            border-radius: 0.75rem;
+        }
+        
+        .predicted-category {
+            font-size: 1.75rem;
+            font-weight: 500;
+            color: #3b82f6;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .confidence-text {
+            font-size: 0.875rem;
+            color: #666666;
+            margin-bottom: 2rem;
+        }
+        
+        .score-bar {
+            margin: 0.75rem 0;
+        }
+        
+        .score-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8125rem;
+            margin-bottom: 0.5rem;
+            color: #999999;
+        }
+        
+        .score-label .category-name {
+            color: #ffffff;
+            font-weight: 400;
+        }
+        
+        .bar-container {
+            height: 0.375rem;
+            background: #1a1a1a;
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .examples {
+            margin-top: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.625rem;
+        }
+        
+        .example-chip {
+            padding: 0.625rem 1.125rem;
+            background: #0a0a0a;
+            color: #999999;
+            border-radius: 0.5rem;
+            font-size: 0.8125rem;
+            cursor: pointer;
+            border: 1px solid #1a1a1a;
+            transition: all 0.15s ease;
+            font-weight: 400;
+        }
+        
+        .example-chip:hover {
+            background: #0f0f0f;
+            color: #3b82f6;
+            border-color: #3b82f6;
+            transform: translateY(-1px);
+        }
+        
+        /* Cluster Tab */
+        .cluster-layout {
+            display: flex;
+            gap: 3rem;
+        }
+        
+        .sidebar {
+            width: 280px;
+            flex-shrink: 0;
+        }
+        
+        .main-area {
+            flex: 1;
+        }
+        
+        .control-group {
+            margin-bottom: 2rem;
+        }
+        
+        .control-group label {
+            display: block;
+            font-size: 0.8125rem;
+            font-weight: 400;
+            margin-bottom: 0.75rem;
+            color: #999999;
+        }
+        
+        .control-group label span {
+            color: #ffffff;
+            font-weight: 500;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 2px;
+            background: #1a1a1a;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #ffffff;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #ffffff;
+            cursor: pointer;
+            border-radius: 50%;
+            border: none;
+        }
+        
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            background: #0a0a0a;
+            color: #ffffff;
+            border: 1px solid #1a1a1a;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #333333;
+        }
+        
+        .silhouette {
+            margin-top: 2rem;
+            padding: 1.25rem;
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            border-radius: 0.5rem;
+            font-size: 0.8125rem;
+        }
+        
+        .silhouette strong {
+            color: #999999;
+            font-weight: 400;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .silhouette #silhouette-score {
+            color: #3b82f6;
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+        
+        .legend {
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            border-radius: 0.5rem;
+        }
+        
+        .legend-title {
+            font-size: 0.8125rem;
+            color: #999999;
+            margin-bottom: 0.75rem;
+            font-weight: 400;
+        }
+        
+        .legend-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            font-size: 0.75rem;
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        
+        .legend-label {
+            color: #cccccc;
+        }
+        
+        canvas {
+            border: 1px solid #1a1a1a;
+            border-radius: 0.75rem;
+            cursor: crosshair;
+            background: #050505;
+        }
+        
+        .tooltip {
+            position: fixed;
+            background: #ffffff;
+            color: #000000;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            pointer-events: none;
+            display: none;
+            max-width: 320px;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.1);
+            border: 1px solid #e5e5e5;
+        }
+        
+        .tooltip strong {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
+        
+        /* Match Tab */
+        .match-layout {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .textarea-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .textarea-row > div label {
+            display: block;
+            font-size: 0.8125rem;
+            color: #999999;
+            margin-bottom: 0.75rem;
+            font-weight: 400;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .similarity-score {
+            font-size: 4rem;
+            font-weight: 500;
+            text-align: center;
+            margin: 2rem 0 1rem;
+            letter-spacing: -0.03em;
+        }
+        
+        .progress-bar {
+            height: 0.5rem;
+            background: #1a1a1a;
+            border-radius: 0.25rem;
+            overflow: hidden;
+            margin: 1.5rem 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .progress-fill.green {
+            background: #10b981;
+        }
+        
+        .progress-fill.amber {
+            background: #f59e0b;
+        }
+        
+        .progress-fill.red {
+            background: #ef4444;
+        }
+        
+        .shared-tokens {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.625rem;
+            margin-top: 1.5rem;
+        }
+        
+        .shared-tokens strong {
+            width: 100%;
+            font-size: 0.8125rem;
+            color: #999999;
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+        }
+        
+        .token-pill {
+            padding: 0.5rem 1rem;
+            background: #0a0a0a;
+            color: #ffffff;
+            border-radius: 0.5rem;
+            font-size: 0.8125rem;
+            border: 1px solid #1a1a1a;
+        }
+        
+        .threshold-control {
+            margin: 2rem 0;
+        }
+        
+        .verdict {
+            text-align: center;
+            font-size: 1.125rem;
+            font-weight: 400;
+            margin: 1.5rem 0;
+            letter-spacing: -0.01em;
+        }
+        
+        .verdict.match {
+            color: #10b981;
+        }
+        
+        .verdict.different {
+            color: #ef4444;
+        }
+        
+        .preset-buttons {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+        
+        .preset-buttons button {
+            flex: 1;
+            background: #0a0a0a;
+            color: #ffffff;
+            border: 1px solid #1a1a1a;
+        }
+        
+        .preset-buttons button:hover {
+            background: #0f0f0f;
+            border-color: #333333;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid #333333;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Product Intelligence Dashboard</h1>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('classify')">Classify</button>
+            <button class="tab-btn" onclick="switchTab('cluster')">Cluster</button>
+            <button class="tab-btn" onclick="switchTab('match')">Entity Match</button>
+        </div>
+    </div>
+    
+    <div class="content">
+        <!-- Classify Panel -->
+        <div id="classify-panel" class="panel active">
+            <div class="classify-input">
+                <input type="text" id="classify-title" placeholder="Enter product title...">
+                <button onclick="classify()">Classify</button>
+                
+                <div class="examples">
+                    <button class="example-chip" onclick="fillExample('apple iphone 13 pro 128gb')">apple iphone 13 pro 128gb</button>
+                    <button class="example-chip" onclick="fillExample('samsung 55 inch 4k smart tv')">samsung 55 inch 4k smart tv</button>
+                    <button class="example-chip" onclick="fillExample('intel core i7 processor')">intel core i7 processor</button>
+                    <button class="example-chip" onclick="fillExample('canon eos digital camera')">canon eos digital camera</button>
+                    <button class="example-chip" onclick="fillExample('bosch washing machine')">bosch washing machine</button>
+                </div>
+                
+                <div id="classify-result"></div>
+            </div>
+        </div>
+        
+        <!-- Cluster Panel -->
+        <div id="cluster-panel" class="panel">
+            <div class="cluster-layout">
+                <div class="sidebar">
+                    <div class="control-group">
+                        <label>Number of Clusters (K): <span id="k-value">10</span></label>
+                        <input type="range" id="k-slider" min="3" max="20" value="10" oninput="updateK()">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>Color by:</label>
+                        <select id="color-by" onchange="renderClusters()">
+                            <option value="cluster">Cluster</option>
+                            <option value="category">True Category</option>
+                        </select>
+                    </div>
+                    
+                    <div class="silhouette">
+                        <strong>Silhouette Score:</strong>
+                        <div id="silhouette-score">-</div>
+                    </div>
+                    
+                    <div class="legend" id="legend">
+                        <div class="legend-title">Legend</div>
+                        <div class="legend-items" id="legend-items">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="main-area">
+                    <canvas id="cluster-canvas" width="800" height="600"></canvas>
+                </div>
+            </div>
+            <div class="tooltip" id="tooltip"></div>
+        </div>
+        
+        <!-- Match Panel -->
+        <div id="match-panel" class="panel">
+            <div class="match-layout">
+                <div class="textarea-row">
+                    <div>
+                        <label>Offer A:</label>
+                        <textarea id="title-a" placeholder="Enter first product title..."></textarea>
+                    </div>
+                    <div>
+                        <label>Offer B:</label>
+                        <textarea id="title-b" placeholder="Enter second product title..."></textarea>
+                    </div>
+                </div>
+                
+                <button onclick="compareMatch()">Compare</button>
+                
+                <div class="preset-buttons">
+                    <button onclick="loadMatchingPair()">Load Matching Pair</button>
+                    <button onclick="loadDifferentPair()">Load Different Pair</button>
+                </div>
+                
+                <div id="match-result"></div>
+                
+                <div class="threshold-control">
+                    <label>Threshold: <span id="threshold-value">0.85</span></label>
+                    <input type="range" id="threshold-slider" min="0.5" max="0.99" step="0.01" value="0.85" oninput="updateThreshold()">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let clusterData = null;
+        let clusterDebounce = null;
+        let currentSimilarity = null;
+        
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + '-panel').classList.add('active');
+            
+            if (tab === 'cluster' && !clusterData) {
+                fetchClusters(10);
+            }
+        }
+        
+        // Classify
+        function fillExample(text) {
+            document.getElementById('classify-title').value = text;
+            classify();
+        }
+        
+        async function classify() {
+            const title = document.getElementById('classify-title').value.trim();
+            if (!title) return;
+            
+            const resultDiv = document.getElementById('classify-result');
+            resultDiv.innerHTML = '<div class="result">Loading...</div>';
+            
+            try {
+                const res = await fetch(`${API_BASE}/classify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title })
+                });
+                const data = await res.json();
+                
+                const topScores = data.scores.slice(0, 6);
+                const barsHTML = topScores.map(s => `
+                    <div class="score-bar">
+                        <div class="score-label">
+                            <span class="category-name">${s.category}</span>
+                            <span>${(s.score * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: ${s.score * 100}%"></div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                resultDiv.innerHTML = `
+                    <div class="result">
+                        <div class="predicted-category">${data.predicted}</div>
+                        <div class="confidence-text">Confidence: ${(data.confidence * 100).toFixed(1)}%</div>
+                        <div>${barsHTML}</div>
+                    </div>
+                `;
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="result">Error: ${err.message}</div>`;
+            }
+        }
+        
+        // Cluster
+        function updateK() {
+            const k = document.getElementById('k-slider').value;
+            document.getElementById('k-value').textContent = k;
+            
+            clearTimeout(clusterDebounce);
+            clusterDebounce = setTimeout(() => fetchClusters(k), 300);
+        }
+        
+        async function fetchClusters(k) {
+            try {
+                const res = await fetch(`${API_BASE}/clusters?k=${k}`);
+                clusterData = await res.json();
+                document.getElementById('silhouette-score').textContent = clusterData.silhouette.toFixed(3);
+                renderClusters();
+            } catch (err) {
+                console.error('Cluster fetch error:', err);
+            }
+        }
+        
+        function renderClusters() {
+            if (!clusterData) return;
+            
+            const canvas = document.getElementById('cluster-canvas');
+            const ctx = canvas.getContext('2d');
+            const colorBy = document.getElementById('color-by').value;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Sample points for performance
+            const maxPoints = 500;
+            const points = clusterData.points.length > maxPoints 
+                ? clusterData.points.sort(() => Math.random() - 0.5).slice(0, maxPoints)
+                : clusterData.points;
+            
+            // Find bounds
+            const xs = points.map(p => p.x);
+            const ys = points.map(p => p.y);
+            const minX = Math.min(...xs);
+            const maxX = Math.max(...xs);
+            const minY = Math.min(...ys);
+            const maxY = Math.max(...ys);
+            
+            const padding = 40;
+            const scaleX = (canvas.width - 2 * padding) / (maxX - minX);
+            const scaleY = (canvas.height - 2 * padding) / (maxY - minY);
+            
+            // Color palettes - vibrant colors for clusters, grayscale for UI
+            const clusterColors = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#06b6d4', '#84cc16', '#6366f1', '#f43f5e', '#22c55e', '#eab308', '#a855f7', '#d946ef', '#0ea5e9', '#fb923c', '#38bdf8', '#a3e635'];
+            const categoryColors = {
+                'Mobile Phones': '#3b82f6',
+                'TVs': '#ef4444',
+                'CPUs': '#10b981',
+                'Digital Cameras': '#f59e0b',
+                'Microwaves': '#8b5cf6',
+                'Dishwashers': '#ec4899',
+                'Washing Machines': '#14b8a6',
+                'Freezers': '#f97316',
+                'Fridge Freezers': '#06b6d4',
+                'Fridges': '#84cc16'
+            };
+            
+            // Update legend
+            updateLegend(colorBy, clusterColors, categoryColors, points);
+            
+            // Draw points with vibrant colors
+            points.forEach(p => {
+                const x = padding + (p.x - minX) * scaleX;
+                const y = canvas.height - (padding + (p.y - minY) * scaleY);
+                
+                const color = colorBy === 'cluster' 
+                    ? clusterColors[p.cluster % clusterColors.length]
+                    : categoryColors[p.category] || '#6b7280';
+                
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Add subtle glow effect
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = color;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+            
+            // Store for tooltip
+            canvas.dataset.points = JSON.stringify(points.map(p => ({
+                x: padding + (p.x - minX) * scaleX,
+                y: canvas.height - (padding + (p.y - minY) * scaleY),
+                title: p.title,
+                category: p.category
+            })));
+        }
+        
+        function updateLegend(colorBy, clusterColors, categoryColors, points) {
+            const legendItems = document.getElementById('legend-items');
+            legendItems.innerHTML = '';
+            
+            if (colorBy === 'cluster') {
+                // Get unique clusters from current points
+                const uniqueClusters = [...new Set(points.map(p => p.cluster))].sort((a, b) => a - b);
+                const k = document.getElementById('k-slider').value;
+                
+                uniqueClusters.forEach(cluster => {
+                    const color = clusterColors[cluster % clusterColors.length];
+                    const count = points.filter(p => p.cluster === cluster).length;
+                    legendItems.innerHTML += `
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: ${color}"></div>
+                            <span class="legend-label">Cluster ${cluster} (${count} items)</span>
+                        </div>
+                    `;
+                });
+            } else {
+                // Show categories
+                const categoryCounts = {};
+                points.forEach(p => {
+                    categoryCounts[p.category] = (categoryCounts[p.category] || 0) + 1;
+                });
+                
+                Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]).forEach(([category, count]) => {
+                    const color = categoryColors[category] || '#6b7280';
+                    legendItems.innerHTML += `
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: ${color}"></div>
+                            <span class="legend-label">${category} (${count})</span>
+                        </div>
+                    `;
+                });
+            }
+        }
+        
+        // Tooltip
+        document.getElementById('cluster-canvas').addEventListener('mousemove', (e) => {
+            const canvas = e.target;
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            
+            const points = JSON.parse(canvas.dataset.points || '[]');
+            const tooltip = document.getElementById('tooltip');
+            
+            let found = null;
+            for (const p of points) {
+                const dist = Math.sqrt((p.x - mouseX) ** 2 + (p.y - mouseY) ** 2);
+                if (dist < 12) {
+                    found = p;
+                    break;
+                }
+            }
+            
+            if (found) {
+                tooltip.style.display = 'block';
+                tooltip.style.left = e.clientX + 10 + 'px';
+                tooltip.style.top = e.clientY + 10 + 'px';
+                tooltip.innerHTML = `<strong>${found.category}</strong><br>${found.title}`;
+            } else {
+                tooltip.style.display = 'none';
+            }
+        });
+        
+        // Match
+        const matchingPairs = [
+            ['apple iphone 12 64gb black', 'apple iphone 12 64 gb schwarz'],
+            ['samsung 55 inch 4k smart tv', 'samsung ue55 4k ultra hd television'],
+            ['intel core i7 10700k processor', 'intel i7 10700k cpu'],
+            ['bosch washing machine 8kg', 'bosch serie 6 washer 8 kg']
+        ];
+        
+        const differentPairs = [
+            ['apple iphone 13 pro max', 'samsung galaxy s22 ultra'],
+            ['lg 65 inch oled tv', 'sony 55 inch led television'],
+            ['intel core i9 processor', 'amd ryzen 9 cpu'],
+            ['bosch dishwasher', 'siemens washing machine']
+        ];
+        
+        let pairIndex = 0;
+        
+        function loadMatchingPair() {
+            const pair = matchingPairs[pairIndex % matchingPairs.length];
+            document.getElementById('title-a').value = pair[0];
+            document.getElementById('title-b').value = pair[1];
+            pairIndex++;
+            compareMatch();
+        }
+        
+        function loadDifferentPair() {
+            const pair = differentPairs[pairIndex % differentPairs.length];
+            document.getElementById('title-a').value = pair[0];
+            document.getElementById('title-b').value = pair[1];
+            pairIndex++;
+            compareMatch();
+        }
+        
+        async function compareMatch() {
+            const titleA = document.getElementById('title-a').value.trim();
+            const titleB = document.getElementById('title-b').value.trim();
+            
+            if (!titleA || !titleB) return;
+            
+            const resultDiv = document.getElementById('match-result');
+            resultDiv.innerHTML = '<div class="result">Loading...</div>';
+            
+            try {
+                const res = await fetch(`${API_BASE}/match`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title_a: titleA, title_b: titleB })
+                });
+                const data = await res.json();
+                currentSimilarity = data.similarity;
+                
+                const threshold = parseFloat(document.getElementById('threshold-slider').value);
+                updateMatchDisplay(data, threshold);
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="result">Error: ${err.message}</div>`;
+            }
+        }
+        
+        function updateThreshold() {
+            const threshold = parseFloat(document.getElementById('threshold-slider').value);
+            document.getElementById('threshold-value').textContent = threshold.toFixed(2);
+            
+            if (currentSimilarity !== null) {
+                const data = { similarity: currentSimilarity, shared_tokens: [] };
+                updateMatchDisplay(data, threshold);
+            }
+        }
+        
+        function updateMatchDisplay(data, threshold) {
+            const isMatch = data.similarity >= threshold;
+            const colorClass = data.similarity >= 0.85 ? 'green' : data.similarity >= 0.5 ? 'amber' : 'red';
+            
+            const tokensHTML = data.shared_tokens && data.shared_tokens.length > 0
+                ? `<div class="shared-tokens">
+                    <strong>Shared tokens</strong>
+                    ${data.shared_tokens.map(t => `<span class="token-pill">${t}</span>`).join('')}
+                   </div>`
+                : '';
+            
+            document.getElementById('match-result').innerHTML = `
+                <div class="result">
+                    <div class="similarity-score">${(data.similarity * 100).toFixed(1)}%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill ${colorClass}" style="width: ${data.similarity * 100}%"></div>
+                    </div>
+                    <div class="verdict ${isMatch ? 'match' : 'different'}">
+                        ${isMatch ? '✓ Same Product' : '✗ Different Products'}
+                    </div>
+                    ${tokensHTML}
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
