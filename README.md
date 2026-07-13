@@ -272,9 +272,9 @@ MIT License - see [LICENSE](LICENSE) file
 ## 👨‍💻 Author
 
 **Your Name**
-- GitHub: [@yourusername](https://github.com/yourusername)
-- LinkedIn: [Your Profile](https://linkedin.com/in/yourprofile)
-- Email: your.email@example.com
+- GitHub: https://github.com/Sharmavatsal
+- LinkedIn: https://www.linkedin.com/in/vatsal-sharma-166267297/
+- Email: sharmavatsal144@gmail.com
 
 ## 🙏 Acknowledgments
 
